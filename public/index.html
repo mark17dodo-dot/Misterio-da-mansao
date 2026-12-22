@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O Mistério da Mansão — Edição Animada</title>
+<style>
+:root{--bg:#0c1421;--panel:#172538;--panel2:#20344c;--edge:#405873;--gold:#f1c76d;--mint:#73d6b2;--txt:#edf4ff;--muted:#a8b9cc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#233954,#0c1421 70%);color:var(--txt);font:14px system-ui,Arial}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:#101b2bea;border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:2}
+h1{font-size:18px;margin:0}.sub{font-size:11px;color:var(--muted)}.brand{display:flex;align-items:center;gap:10px}.crest{font-size:28px}
+.stats{display:flex;gap:7px;flex-wrap:wrap}.stat{background:#0d1929;border:1px solid var(--edge);padding:6px 10px;border-radius:9px;min-width:76px}.stat b{display:block;color:var(--gold);font-size:17px}.stat small{color:var(--muted);font-size:10px}
+main{max-width:1400px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px}
+.panel{background:linear-gradient(145deg,#1a2a40,#142235);border:1px solid var(--edge);border-radius:14px;padding:12px;box-shadow:0 12px 30px #0003}
+.mapTop{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:9px}.mapTop h2,.panel h2{font-size:15px;margin:0}.mapWrap{position:relative;background:#0c1725;border:2px solid #536b83;border-radius:11px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:crosshair}
+.hint{color:var(--muted);font-size:11px;margin:8px 2px}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#30455d;color:#dce8f6;font-size:10px}
+.progress{height:11px;background:#0b1420;border:1px solid var(--edge);border-radius:20px;overflow:hidden;margin:8px 0}.progress div{height:100%;width:0;background:linear-gradient(90deg,#42ad8d,#c2e58b);transition:width .25s}
+.task{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #30445b;padding:8px 0;font-size:12px}.task:last-child{border:0}.task button,button{border:1px solid #506a86;background:#304b68;color:white;border-radius:8px;padding:8px 10px;font-weight:700;cursor:pointer}.task button{font-size:11px;padding:6px 8px}.task button:disabled{opacity:.4}
+button:hover{filter:brightness(1.15)}button:disabled{opacity:.4;cursor:not-allowed}.danger{background:#703c49;border-color:#a65e6b}.green{background:#28624f;border-color:#4b9d7d}.gold{background:#68542e;border-color:#a48a4e}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.log{height:155px;overflow:auto;background:#0d1928;border-radius:9px;padding:8px;font-size:11px;color:#c6d5e7}.log p{margin:4px 0;padding-bottom:4px;border-bottom:1px solid #263b52}
+.notice{font-size:11px;line-height:1.45;background:#3c3425;border:1px solid #857044;color:#f4dda6;padding:9px;border-radius:9px;margin-top:9px}
+#setup{max-width:540px;margin:8vh auto;padding:22px}.setupTitle{font-size:27px;margin:5px 0 4px}input{width:100%;padding:11px;background:#0d1928;border:1px solid var(--edge);border-radius:8px;color:white;margin:6px 0 12px}
+.overlay{display:none;position:fixed;inset:0;background:#030812d9;z-index:5;align-items:center;justify-content:center;padding:14px}.modal{width:min(500px,100%);background:#1a2b40;border:1px solid #72869e;border-radius:14px;padding:17px;box-shadow:0 20px 80px #000a}.modal h2{margin:0 0 10px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.modal p{line-height:1.5}
+footer{text-align:center;color:#8296ad;font-size:10px;padding:8px}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:8px}.stats{justify-content:flex-end}.stat{min-width:62px;padding:5px 7px}header{padding:9px}.brand h1{font-size:15px}#side{display:grid;grid-template-columns:1fr 1fr;gap:10px}#side .wide{grid-column:1/-1}}
+@media(max-width:520px){#side{display:block}.sub{display:none}.stats{gap:4px}.stat b{font-size:14px}}
+.overlay.taskview{inset:auto 12px 12px auto;background:transparent;padding:0;max-width:min(360px,45vw);pointer-events:none}.taskview .modal{pointer-events:auto;max-height:48vh;overflow:auto;font-size:13px}.taskview .modal button{padding:6px}.taskview .modal h2{font-size:16px}#hitNotice{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:20;width:min(420px,90vw);padding:16px;border:2px solid #ffb65c;border-radius:12px;background:#38251c;color:white;text-align:center;box-shadow:0 6px 25px #0008;pointer-events:none}#hitNotice strong{font-size:20px}</style>
+</head>
+<body>
+<section id="setup" class="panel">
+ <div class="brand"><div class="crest">🏚️</div><div><div class="setupTitle">O Mistério da Mansão</div><div class="sub">Edição animada · investigação em pixel art</div></div></div>
+ <p style="color:var(--muted)">Agora os personagens caminham pelo mapa, os outros participantes se movimentam e você pode explorar a mansão em visão superior.</p>
+ <label>Nome do personagem</label><input id="name" maxlength="16" placeholder="Ex.: Alex">
+ <label>Código da sala</label><input id="code" maxlength="8" placeholder="Código">
+ <button class="green" style="width:100%;padding:12px" onclick="joinOnline(false)">ENTRAR NA SALA</button>
+ <button onclick="joinOnline(true)">CRIAR SALA</button><div id="lobby"></div>
+</section>
+<div id="app" style="display:none">
+<header><div class="brand"><div class="crest">🏚️</div><div><h1>O Mistério da Mansão</h1><div class="sub" id="roomCode">Sala M4NS40 · clique no mapa para andar</div></div></div>
+<div class="stats"><div class="stat"><b id="time">30:00</b><small>TEMPO</small></div><div class="stat"><b id="role">—</b><small>SEU PAPEL</small></div><div class="stat"><b id="count">0</b><small>PARTICIPANTES</small></div></div></header>
+<main><section class="panel">
+ <div class="mapTop"><h2>🗺️ Mansão — visão superior</h2><span class="pill">32 cômodos</span></div>
+ <div class="mapWrap"><canvas id="map" width="1000" height="660" aria-label="Mapa interativo da mansão"></canvas></div>
+ <div class="hint">Toque em um cômodo para caminhar até lá. Os personagens se deslocam pelo mapa. ✦ Seu personagem tem contorno dourado.</div>
+ <div class="progress"><div id="bar"></div></div><div class="sub" id="taskProgress">Tarefas coletivas: 0%</div>
+</section>
+<aside id="side">
+ <section class="panel wide"><h2>🕵️ Seu personagem</h2><p id="roleInfo" class="sub">Seu papel aparecerá aqui.</p><div class="actions">
+ <button class="danger" onclick="requestMeeting()">🚨 Reunião</button><button class="gold" onclick="report()">🔎 Reportar</button>
+ <button onclick="evidence()">🧾 Evidências</button><button onclick="help()">❔ Ajuda</button>
+ </div><div id="special"></div></section>
+ <section class="panel"><h2>📋 Tarefas</h2><div id="tasks"></div></section>
+ <section class="panel wide"><h2>📜 Acontecimentos</h2><div class="log" id="log"></div><div style="display:flex;gap:6px;margin-top:8px"><button onclick="teacher()">Participantes</button><button onclick="location.reload()">Reiniciar</button></div><div id="teacherBox" class="notice" style="display:none"></div></section>
+</aside></main><footer>Edição multiplayer online</footer></div>
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<script src="/socket.io/socket.io.js"></script><script>
+const names=["Salão principal","Biblioteca","Sala de estar","Sala de jantar","Cozinha","Despensa","Lavanderia","Garagem","Oficina","Escritório","Sala de música","Quarto principal","Quarto azul","Quarto vermelho","Quarto infantil","Quarto de hóspedes","Closet","Banheiro principal","Banheiro social","Enfermaria","Laboratório","Sala elétrica","Sala de segurança","Porão","Adega","Sótão","Arquivo secreto","Jardim de inverno","Jardim externo","Varanda","Sala do relógio","Corredor secreto"];
+const taskNames=["Ligar fios", "Ordenar números", "Encontrar animais", "Coletar lixo", "Organizar livros", "Conectar circuitos", "Separar ferramentas", "Ajustar relógio", "Organizar documentos", "Consertar encanamento", "Memorizar sequência", "Organizar alimentos", "Limpar o salão", "Arrumar almofadas", "Pôr a mesa", "Organizar caixas", "Arrumar a cama", "Guardar brinquedos", "Dobrar roupas", "Organizar material escolar", "Preparar quarto", "Separar roupas", "Limpar espelho", "Organizar toalhas", "Organizar materiais", "Organizar monitores", "Separar recicláveis", "Organizar garrafas de suco", "Limpar o sótão", "Regar plantas", "Varrer a varanda", "Organizar o corredor"];
+const colors=["#e75d5d","#59a9e8","#d9a64e","#a47be0","#55c6a2","#e887bd","#9bb2c9"];
+let canvas,ctx,playerName="Detetive",role="INVESTIGADOR",players=[],tasks=[],completed=new Set(),currentRoom=0,sec=1800,meetingReady=true,events=[],last=0,anim=0;
+const cols=8,rows=4,cellW=125,cellH=150,offsetX=0,offsetY=0;
+function center(i){return {x:(i%cols)*cellW+cellW/2+0,y:Math.floor(i/cols)*cellH+cellH/2+0}}
+function start(){playerName=document.getElementById("name").value.trim()||"Detetive";let c=document.getElementById("code").value.trim()||"M4NS40";document.getElementById("setup").style.display="none";document.getElementById("app").style.display="block";document.getElementById("roomCode").textContent="Sala "+c.toUpperCase()+" · clique no mapa para andar";canvas=document.getElementById("map");ctx=canvas.getContext("2d");
+canvas.addEventListener("click",e=>{
+ const r=canvas.getBoundingClientRect();
+ const x=(e.clientX-r.left)*canvas.width/r.width;
+ const y=(e.clientY-r.top)*canvas.height/r.height;
+ const col=Math.floor(x/cellW),row=Math.floor(y/cellH);
+ if(col>=0&&col<8&&row>=0&&row<4) moveToRoom(row*8+col);
+});
+role=Math.random()<.25?"CULPADO":"INVESTIGADOR";document.getElementById("role").textContent=role;document.getElementById("roleInfo").textContent=role==="CULPADO"?"Você é um culpado. Movimente-se pela mansão e evite levantar suspeitas. Nesta demonstração, ações secretas são simuladas.":"Conclua tarefas, observe os movimentos e descubra quem está sabotando a mansão.";if(role==="CULPADO")document.getElementById("special").innerHTML='<button class="danger" onclick="sabotage()">🕯️ Criar distração</button>';players.push(makePlayer(playerName,"#f0c64f",0,true));for(let i=0;i<7;i++)players.push(makePlayer(["Luna","Theo","Maya","Ravi","Noah","Bia","Iris"][i],colors[i],(i*4+3)%32,false));tasks=taskNames.map((n,i)=>({name:n,room:[20, 9, 28, 5, 1, 21, 8, 30, 26, 6, 10, 4, 0, 2, 3, 7, 11, 12, 13, 14, 15, 16, 17, 18, 19, 22, 23, 24, 25, 27, 29, 31][i],done:false}));initExtras();renderTasks();log("Você entrou na mansão. Os outros participantes começaram a explorar.");log("Observe os movimentos: alguém pode estar escondendo algo.");requestAnimationFrame(loop);setInterval(timer,1000)}
+function makePlayer(name,color,room,isYou){let p=center(room);return {name,color,room,x:p.x,y:p.y,tx:p.x,ty:p.y,isYou,step:Math.random()*8,speed:isYou?155:65,alive:true}}
+function moveToRoom(room){if(meetingState||paused)return;if(document.getElementById("overlay").style.display==="flex")closeGameModal();if(paused||finished||!players[0].alive||players[0].preparing)return;let p=players[0],c=center(room);p.targetRoom=room;p.tx=c.x;p.ty=c.y;log("Você está caminhando para "+names[room]+".")}
+
+function loop(t){let dt=Math.min((t-last)/1000||0,.05);last=t;anim+=dt;if(!paused&&!finished){update(dt);extras(dt)}draw();requestAnimationFrame(loop)}
+function update(dt){players.forEach((p,i)=>{if(!p.alive||p.preparing)return;let dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);if(d>1){let step=Math.min(d,p.speed*dt);p.x+=dx/d*step;p.y+=dy/d*step;p.step+=dt*12}else{if(p.targetRoom!==undefined){p.room=p.targetRoom;if(p.isYou){currentRoom=p.room;renderTasks()}delete p.targetRoom}if(!p.isYou&&Math.random()<dt*.35){let room=Math.floor(Math.random()*32);if(room===p.room)room=(room+1+Math.floor(Math.random()*31))%32;let c=center(room);p.targetRoom=room;p.tx=c.x;p.ty=c.y}}})}
+function draw(){ctx.clearRect(0,0,1000,660);ctx.fillStyle="#101d2c";ctx.fillRect(0,0,1000,660);
+ // corredor em cruz, sob as salas
+ ctx.fillStyle="#263b4e";ctx.fillRect(0,300,1000,60);ctx.fillRect(470,0,60,660);
+ for(let i=0;i<32;i++){let x=(i%8)*125,y=Math.floor(i/8)*150;let visited=players[0].room===i;ctx.fillStyle=visited?"#355c59":"#34475b";ctx.fillRect(x+5,y+7,115,136);ctx.strokeStyle=visited?"#80c9ad":"#70869c";ctx.lineWidth=3;ctx.strokeRect(x+5,y+7,115,136);ctx.fillStyle="#d4b878";ctx.fillRect(x+52,y+4,22,7);ctx.fillStyle="#dce7f3";ctx.font="11px system-ui";ctx.textAlign="center";wrapText(names[i],x+62,y+25,104,13);ctx.fillStyle="#8fa6bc";ctx.font="9px system-ui";ctx.fillText(tasks.some(q=>q.room===i&&!q.done)?"✦ TAREFA":"",x+62,y+132)}
+ // dotted hallway connections
+ ctx.strokeStyle="#8da0b3";ctx.setLineDash([4,8]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,330);ctx.lineTo(1000,330);ctx.moveTo(500,0);ctx.lineTo(500,660);ctx.stroke();ctx.setLineDash([]);
+ players.forEach(p=>{if(p.alive&&(p.isYou||p.room===players[0].room))drawPawn(p)});drawExtras();
+}
+function wrapText(s,x,y,max,line){let words=s.split(" "),str="",yy=y;for(let w of words){let test=str+w+" ";if(ctx.measureText(test).width>max&&str){ctx.fillText(str.trim(),x,yy);str=w+" ";yy+=line}else str=test}ctx.fillText(str.trim(),x,yy)}
+function drawPawn(p){let group=players.filter(q=>q.alive&&q.room===p.room),idx=group.indexOf(p),offset=group.length>1?((idx%4)-1.5)*19:0,oy=group.length>4?(Math.floor(idx/4)-.5)*25:0;let bob=Math.sin(p.step)*2;ctx.save();ctx.translate(p.x+offset,p.y+bob+oy);ctx.fillStyle="#07101b";ctx.beginPath();ctx.ellipse(0,15,14,5,0,0,Math.PI*2);ctx.fill();
+ // little pixel crewmate body
+ ctx.fillStyle=p.color;ctx.fillRect(-10,-13,20,23);ctx.fillRect(-8,-19,16,10);ctx.fillRect(-11,2,7,8);ctx.fillRect(4,2,7,8);
+ ctx.fillStyle="#c5edfa";ctx.fillRect(-6,-14,13,7);ctx.fillStyle="#6e9fb4";ctx.fillRect(-4,-13,9,4);
+ ctx.strokeStyle=p.isYou?"#ffe28a":"#0a1522";ctx.lineWidth=p.isYou?3:2;ctx.strokeRect(-10,-13,20,23);
+ if(p.isYou){ctx.strokeStyle="#ffe28a";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-4,17,0,Math.PI*2);ctx.stroke()}
+ ctx.fillStyle="#f1f5fb";ctx.font="10px system-ui";ctx.textAlign="center";ctx.fillText(p.name,0,-25);ctx.restore()}
+function renderTasks(){let el=document.getElementById("tasks");el.innerHTML="";tasks.forEach((t,i)=>{let d=document.createElement("div");d.className="task";let here=players.length&&players[0].room===t.room;d.innerHTML="<span>"+(t.done?"✓ ":"")+t.name+"<br><small style='color:#9db0c5'>"+names[t.room]+(here?" · Você está aqui":" · Vá até este cômodo")+"</small></span><button "+(t.done||!here?"disabled":"")+" onclick='startTask("+i+")'>"+(t.done?"Feita":here?"Fazer":"Indisponível")+"</button>";el.appendChild(d)});let n=tasks.filter(t=>t.done).length,pct=Math.round(n/tasks.length*100);document.getElementById("bar").style.width=pct+"%";document.getElementById("taskProgress").textContent="Tarefas coletivas: "+pct+"% ("+n+"/"+tasks.length+")"}
+function startTask(i){if(!players[0].alive||finished)return;if(!tasks[i]||players[0].room!==tasks[i].room){if(tasks[i])modal("📍 Tarefa fora de alcance","<p>Você só pode realizar esta tarefa dentro de <b>"+names[tasks[i].room]+"</b>. Caminhe até esse cômodo primeiro.</p>");return}if(i>=12){houseTask(i);return}if(i<4){mini(i);return}let q=[["Qual é a próxima letra? A, C, E, __",["G","F","H"],"G"],["Quanto é 7 × 8?",["56","54","64"],"56"],["Qual ferramenta combina com um parafuso?",["Chave de fenda","Colher","Régua"],"Chave de fenda"],["Quanto o relógio adianta em 2 horas se adianta 5 min por hora?",["10 minutos","5 minutos","15 minutos"],"10 minutos"],["Qual documento registra uma reunião?",["Ata","Receita","Mapa"],"Ata"],["O que é usado para vedar um cano?",["Anel de vedação","Papel","Tecido"],"Anel de vedação"],["Sequência azul, verde, vermelho: qual a segunda cor?",["Verde","Azul","Vermelho"],"Verde"],["Qual alimento costuma ficar refrigerado?",["Leite","Arroz seco","Farinha"],"Leite" ]][i-4];modal("🧩 "+tasks[i].name,"<p>"+q[0]+"</p><div class='choices'>"+q[1].map(a=>"<button data-answer='"+a+"' onclick='answer("+i+",this.dataset.answer)'>"+a+"</button>").join("")+"</div>")}
+function answer(i,a){let right=["G","56","Chave de fenda","10 minutos","Ata","Anel de vedação","Verde","Leite"][i-4];if(a===right){socket.emit("task",i);tasks[i].done=true;closeGameModal();renderTasks();log("Tarefa concluída: "+tasks[i].name+".");if(tasks.every(t=>t.done))modal("🏆 Tarefas completas!","A equipe concluiu todas as tarefas da mansão.")}else modal("Resposta incorreta","A tarefa continua pendente. Tente novamente.")}
+
+let meetingState=null,meetingClock=null;
+function meeting(reason){
+ if(!players[0].alive||finished||meetingState)return;
+ if(!meetingReady){modal("Reunião indisponível","Aguarde o intervalo de dois minutos.");return}
+ activeHouse=false;paused=true;meetingReady=false;
+ meetingState={phase:"discussion",deadline:Date.now()+60000,votes:new Map(),reason,chat:[]};
+ renderMeeting();
+ meetingClock=setInterval(meetingTick,250);
+}
+function renderMeeting(){
+ let m=meetingState;if(!m)return;
+ let discussion=m.phase==="discussion";
+ let options=players.filter(p=>p.alive&&!p.isYou).map((p,i)=>`<button onclick="castVote(${players.indexOf(p)})">${p.name}</button>`).join("");
+ document.getElementById("overlay").classList.remove("taskview");
+ document.getElementById("overlay").style.display="flex";
+ document.getElementById("modal").innerHTML=`<h2>${discussion?"Discussão":"Votação"} · <span id="meetingTime">60</span>s</h2><p>${discussion?"Converse sobre as pistas.":"Escolha um suspeito ou pule o voto."}</p><div id="meetingChat" style="height:130px;overflow:auto;background:#101d2c;padding:8px;border-radius:8px"></div><div style="display:flex;gap:5px;margin:8px 0"><input id="chatInput" maxlength="180" placeholder="Digite sua mensagem" style="min-width:0;flex:1"><button onclick="sendMeetingChat()">Enviar</button></div>${discussion?"":`<div id="voteChoices" class="choices">${options}<button onclick="castVote(-1)">Pular voto</button></div>`}`;
+ document.getElementById("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMeetingChat()});
+ refreshChat();
+}
+function refreshChat(){
+ let el=document.getElementById("meetingChat");if(!el||!meetingState)return;
+ el.replaceChildren();for(let msg of meetingState.chat){let d=document.createElement("div");d.textContent=msg;el.appendChild(d)}el.scrollTop=el.scrollHeight;
+}
+function sendMeetingChat(){
+ let el=document.getElementById("chatInput");if(!meetingState||!el||!el.value.trim())return;
+ meetingState.chat.push(playerName+": "+el.value.trim());el.value="";refreshChat();
+}
+function castVote(i){
+ if(!meetingState||meetingState.phase!=="vote"||meetingState.votes.has(0))return;
+ meetingState.votes.set(0,i);document.getElementById("voteChoices").textContent="Voto registrado. Aguarde o encerramento.";
+}
+function meetingTick(){
+ let m=meetingState;if(!m)return;
+ let remaining=Math.max(0,Math.ceil((m.deadline-Date.now())/1000));
+ let el=document.getElementById("meetingTime");if(el)el.textContent=remaining;
+ if(m.phase==="discussion"&&remaining%12===0&&m.lastChat!==remaining){
+ m.lastChat=remaining;let bots=players.filter(p=>p.alive&&!p.isYou);if(bots.length){let bot=bots[Math.floor(Math.random()*bots.length)];m.chat.push(bot.name+": "+["Alguém observou algo diferente?","Vamos comparar as pistas.","Ainda não tenho certeza."][Math.floor(Math.random()*3)]);refreshChat()}
+ }
+ if(m.phase==="vote"){
+ for(let i=1;i<players.length;i++)if(players[i].alive&&!m.votes.has(i)&&Math.random()<.012){
+ let choices=players.map((p,j)=>p.alive&&j!==i?j:-2).filter(j=>j>=0);m.votes.set(i,Math.random()<.25?-1:choices[Math.floor(Math.random()*choices.length)]??-1);
+ }
+ }
+ if(remaining>0&&!(m.phase==="vote"&&players.every((p,i)=>!p.alive||m.votes.has(i))))return;
+ if(m.phase==="discussion"){m.phase="vote";m.deadline=Date.now()+60000;renderMeeting();return}
+ clearInterval(meetingClock);
+ let counts=new Map();for(let v of m.votes.values())if(v>=0)counts.set(v,(counts.get(v)||0)+1);
+ let sorted=[...counts].sort((a,b)=>b[1]-a[1]);let winner=sorted.length&&(!sorted[1]||sorted[0][1]>sorted[1][1])?sorted[0][0]:null;
+ let result="Ninguém foi removido: empate ou ausência de votos válidos.";
+ if(winner!==null){players[winner].alive=false;result=players[winner].name+" saiu com "+sorted[0][1]+" voto(s)."}
+ meetingState=null;log(result);modal("Resultado da votação",result+"<p>A partida continuará automaticamente.</p>");
+ setTimeout(()=>{closeGameModal();setTimeout(()=>meetingReady=true,120000)},5000);
+}
+function vote(n){}
+function sabotage(){log("Você provocou uma distração misteriosa. Os participantes próximos mudaram de rota.");players.slice(1).forEach(p=>{if(Math.random()<.5){let c=center(Math.floor(Math.random()*32));p.room=Math.floor(Math.random()*32);p.tx=c.x;p.ty=c.y}});modal("Distração criada","Os personagens próximos mudaram de rota.")}
+function teacher(){let b=document.getElementById("teacherBox");b.style.display=b.style.display==="none"?"block":"none";b.textContent="OBSERVADOR (local): "+playerName+" · papel: "+role+" · cômodo: "+names[currentRoom]+" · tarefas: "+tasks.filter(t=>t.done).length+"/"+tasks.length+" · participantes simulados: "+players.length+". As posições dos bots são visíveis no mapa."}
+function log(s){events.unshift(s);document.getElementById("log").innerHTML=events.slice(0,25).map(x=>"<p>• "+x+"</p>").join("")}
+function modal(t,b){let taskView=activeHouse||tasks.some(x=>t===x.name||t==="🧩 "+x.name)||t==="Resposta incorreta";paused=!taskView;document.getElementById("overlay").classList.toggle("taskview",!!taskView);document.getElementById("modal").innerHTML="<h2>"+t+"</h2>"+b+"<p style='text-align:right;margin-bottom:0'><button onclick='closeGameModal()'>Fechar</button></p>";document.getElementById("overlay").style.display="flex"}
+function closeGameModal(){activeHouse=false;paused=false;document.getElementById("overlay").classList.remove("taskview");document.getElementById("overlay").style.display="none"}
+function timer(){if(paused||finished)return;if(sec>0)sec--;let m=String(Math.floor(sec/60)).padStart(2,"0"),s=String(sec%60).padStart(2,"0");document.getElementById("time").textContent=m+":"+s;if(sec===0)modal("Tempo encerrado","O tempo da partida terminou.")}
+
+let paused=false,finished=false,markers=[],tokens=[],miniStep=0,miniPick=null;
+function initExtras(){
+ players.forEach(p=>{p.hp=2;p.used=0;p.culprit=false;p.lastRoom=-1});
+ players[0].culprit=role==="CULPADO";
+ let bots=players.slice(1).sort(()=>Math.random()-.5);
+ bots.slice(0,role==="CULPADO"?1:2).forEach(p=>p.culprit=true);
+ if(role==="CULPADO")document.getElementById("special").insertAdjacentHTML("beforeend",'<button class="gold" onclick="placeToken(players[0])">Ativar desafio surpresa (3 s)</button>');
+ document.getElementById("special").insertAdjacentHTML("beforeend",'<p id="lifeStatus"></p>');
+}
+function placeToken(p){
+ if(!p.alive||!p.culprit||p.preparing||p.used>=15||tokens.length>=15||tokens.some(t=>t.room===p.room)||p.targetRoom!==undefined)return;
+ p.used++;p.preparing=true;tokens.push({room:p.room,owner:p,remaining:3});
+ if(p.room===currentRoom&&!p.isYou)recordWitness(p);
+}
+function extras(dt){
+ tokens.forEach(t=>{if(t.remaining>0){if(t.room===currentRoom&&!t.owner.isYou&&players[0].alive)recordWitness(t.owner);t.remaining-=dt;if(t.remaining<=0)t.owner.preparing=false}});
+ for(const p of players){
+ if(!p.alive)continue;
+ if(p.culprit&&!p.isYou&&Math.random()<dt*.09)placeToken(p);
+ if(p.lastRoom!==p.room){
+ p.lastRoom=p.room;
+ let k=tokens.findIndex(t=>t.remaining<=0&&t.room===p.room&&!p.culprit);
+ if(k>=0){let consumed=tokens.splice(k,1)[0];consumed.owner.used=Math.max(0,consumed.owner.used-1);p.hp--;if(p.isYou)showHitNotice(p.hp);if(p.isYou||p.room===currentRoom)log(p.name+" perdeu um ponto de energia no desafio surpresa.");
+ if(p.hp<=0){p.alive=false;markers.push({room:p.room,color:p.color});if(p.isYou)modal("Modo observador","Você ficou sem energia. Acompanhe a partida.");}}
+ }
+ if(!p.isYou&&!p.culprit&&Math.random()<dt*.035){let task=tasks.find(t=>t.room===p.room&&!t.done);if(task){task.done=true;renderTasks();}}
+ }
+ document.getElementById("lifeStatus").textContent="Energia: "+players[0].hp+"/2"+(role==="CULPADO"?" · Restantes: "+(15-players[0].used)+"/15 · Ativos: "+tokens.length+"/15":"");
+ if(tasks.every(t=>t.done)||!players.some(p=>p.alive&&p.culprit)||!players.some(p=>p.alive&&!p.culprit)){
+ finished=true;modal("Fim da partida",tasks.every(t=>t.done)||!players.some(p=>p.alive&&p.culprit)?"Investigadores venceram!":"Culpados venceram!");
+ }
+}
+function drawExtras(){
+ for(const t of tokens){if(t.room!==currentRoom)continue;let c=center(t.room);if(t.remaining>0){ctx.fillStyle="#ffdb70";ctx.font="12px system-ui";ctx.textAlign="center";ctx.fillText(t.owner.name+" preparando: "+Math.ceil(t.remaining)+"s",c.x,c.y+35)}else if(role==="CULPADO"){ctx.fillStyle="#ffdb70";ctx.fillRect(c.x-5,c.y+28,10,10)}}
+ for(const m of markers){if(m.room!==currentRoom)continue;let c=center(m.room);ctx.fillStyle=m.color;ctx.fillRect(c.x-12,c.y+36,24,12);ctx.fillStyle="white";ctx.font="10px system-ui";ctx.fillText("Eliminado",c.x,c.y+60)}
+}
+function continueGame(){closeGameModal()}
+function mini(i){collected.clear();miniStep=0;miniPick=null;showMini(i)}
+function showMini(i){
+ let body="",b=(v,label)=>`<button onclick="miniClick(${i},${v})">${label}</button>`;
+ if(i===0)body="<p>Selecione uma cor à esquerda e a mesma cor à direita.</p><p>Conexões: "+miniStep+"/3</p><div class='choices'>"+[0,1,2].map(v=>b(v,["🔴","🔵","🟢"][v])).join("")+[2,0,1].map(v=>b(v+3,["🔴","🔵","🟢"][v])).join("")+"</div>";
+ if(i===1)body="<p>Clique de 1 a 16. Próximo: "+(miniStep+1)+"</p><div class='choices'>"+[9,14,4,12,1,16,6,10,2,13,8,5,15,11,3,7].map(v=>b(v,v)).join("")+"</div>";
+ if(i===2)body="<p>Encontre: "+["Gato","Cachorro","Coelho"][miniStep]+"</p><div class='choices'>"+[2,0,1].map(v=>b(v,["🐱","🐶","🐰"][v])).join("")+"</div>";
+ if(i===3)body="<p>Clique nos itens de lixo. Restam "+(4-miniStep)+".</p><div class='choices'>"+[0,1,2,3].filter(v=>!collected.has(v)).map(v=>b(v,["🥫","📰","🧃","📦"][v])).join("")+"</div>";
+ modal(tasks[i].name,body);
+}
+let collected=new Set();
+function miniClick(i,v){
+ if(i===0){if(v<3){miniPick=v;return}if(miniPick===miniStep&&v-3===miniStep){miniStep++;miniPick=null}else return}
+ if(i===1){if(v!==miniStep+1){miniStep=0;showMini(i);return}miniStep++}
+ if(i===2){if(v!==miniStep)return;miniStep++}
+ if(i===3){if(collected.has(v))return;collected.add(v);miniStep++}
+ if(miniStep===[3,16,3,4][i]){socket.emit("task",i);tasks[i].done=true;collected.clear();closeGameModal();renderTasks();log("Tarefa concluída: "+tasks[i].name)}else showMini(i)
+}
+
+let activeHouse=false,houseIndex=0,houseOrder=[],houseRound=0;
+const houseData=[["Clique nas manchas para limpar o piso.", ["🟤", "🟤", "🟤", "🟤"]], ["Selecione as almofadas para organizar o sofá.", ["🛋️", "🟦", "🟨", "🟥"]], ["Organize os itens na ordem: prato, garfo, copo.", ["🍽️", "🍴", "🥛"]], ["Guarde as caixas na ordem indicada.", ["📦 1", "📦 2", "📦 3", "📦 4"]], ["Organize lençol, cobertor e travesseiro.", ["⬜ Lençol", "🟦 Cobertor", "🛏️ Travesseiro"]], ["Recolha todos os brinquedos.", ["🧸", "🚗", "🪀", "🧩"]], ["Selecione todas as roupas.", ["👕", "👖", "🧦", "🧣"]], ["Guarde os materiais na ordem indicada.", ["📓", "✏️", "📏", "🎒"]], ["Organize os objetos do quarto.", ["🛏️", "🪟", "🪴"]], ["Guarde as peças do armário.", ["👚", "👔", "🧥", "👖"]], ["Remova todas as marcas.", ["💧 1", "💧 2", "💧 3", "💧 4"]], ["Dobre as toalhas na ordem indicada.", ["🟩", "🟦", "🟨"]], ["Separe os materiais de organização.", ["📋", "📦", "🧻"]], ["Selecione os monitores em ordem.", ["🖥️ 1", "🖥️ 2", "🖥️ 3"]], ["Recolha os recicláveis.", ["📰", "🥫", "📦", "🧃"]], ["Organize os sabores na ordem indicada.", ["🍎", "🍇", "🍊"]], ["Recolha os objetos espalhados.", ["📦", "🧹", "🧺", "📚"]], ["Clique em cada planta na ordem indicada.", ["🌱", "🌿", "🪴", "🌷"]], ["Recolha as folhas.", ["🍂 1", "🍂 2", "🍂 3", "🍂 4"]], ["Organize os objetos na ordem indicada.", ["🖼️", "🪴", "🧺"]]];
+
+function houseTask(i){
+ activeHouse=true;houseIndex=0;houseRound=0;houseOrder=houseData[i-12][1].map((_,j)=>j).sort(()=>Math.random()-.5);showHouse(i);
+}
+function showHouse(i){
+ let [instruction,items]=houseData[i-12];
+ modal(tasks[i].name,"<p>"+instruction+"</p><p>Próximo: "+items[houseIndex]+" · "+houseIndex+"/"+items.length+"</p><div class='choices'>"+houseOrder.filter(j=>j>=houseIndex).map(j=>`<button onclick="houseClick(${i},${j})">${items[j]}</button>`).join("")+"</div>");
+}
+function houseClick(i,j){
+ if(players[0].room!==tasks[i].room||!players[0].alive){closeGameModal();return}
+ if(j!==houseIndex){houseIndex=0;showHouse(i);return;}
+ houseIndex++;
+ if(houseIndex===houseData[i-12][1].length){if(houseRound<2){houseRound++;houseIndex=0;houseOrder.sort(()=>Math.random()-.5);showHouse(i);return;}socket.emit("task",i);tasks[i].done=true;closeGameModal();renderTasks();log("Tarefa concluída: "+tasks[i].name)}else showHouse(i);
+}
+let hitNoticeTimer;
+function showHitNotice(hp){
+ let n=document.getElementById("hitNotice");
+ if(!n){n=document.createElement("div");n.id="hitNotice";n.setAttribute("role","alert");document.body.appendChild(n)}
+ n.innerHTML="<strong>⚠️ Você foi pego!</strong><p>Um desafio surpresa retirou uma vida.</p><p>"+(hp>0?"❤️ Vida restante: 1 de 2":"Sem vidas restantes · Modo observador")+"</p>";
+ n.style.display="block";clearTimeout(hitNoticeTimer);hitNoticeTimer=setTimeout(()=>n.style.display="none",5000);
+}
+function report(){if(!players[0].alive||finished)return;let found=markers.some(m=>m.room===currentRoom);if(!found&&sec>1680){modal("Reportar indisponível","Disponível após dois minutos ou ao encontrar um marcador de eliminação.");return}if(found){meetingReady=true;markers=markers.filter(m=>m.room!==currentRoom)}meeting("Reunião de investigação")}
+function evidence(){modal("🧾 Evidências","<p>Observações feitas pelo seu personagem:</p><div id='witnessList'></div>");let el=document.getElementById("witnessList");if(!witnesses.length){el.textContent="Nenhuma ação suspeita observada até agora.";return}for(let w of witnesses){let d=document.createElement("p");d.textContent=w.text;el.appendChild(d)}}
+function help(){modal("Como jogar","<ul><li>Clique no mapa para caminhar.</li><li>Os outros personagens também se movimentam.</li><li>Faça tarefas para completar a barra coletiva.</li><li>Use reunião para discutir e votar.</li><li>Observe quem aparece nos diferentes cômodos.</li></ul>")}
+function requestMeeting(){if(!players[0]||!players[0].alive||finished||meetingState)return;if(sec>1680){modal("Reunião indisponível","Aguarde "+(sec-1680)+" segundos para convocar a primeira reunião.");return}meeting("Reunião de emergência")}
+let witnesses=[],seenChallenges=new WeakSet();
+function recordWitness(p){
+ let t=tokens.find(t=>t.owner===p&&t.remaining>0);
+ if(!t||seenChallenges.has(t)||!players[0].alive)return;
+ seenChallenges.add(t);
+ let elapsed=1800-sec;
+ let stamp=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
+ let text=stamp+" · "+p.name+" foi visto preparando um desafio surpresa em "+names[p.room]+".";
+ witnesses.unshift({text});log(text);
+}
+
+const socket=io();let net=null,uiPhase='',started=false;
+function joinOnline(create){socket.emit('join',{name:document.getElementById('name').value,code:document.getElementById('code').value,create})}
+function safe(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function log(t){events.unshift(t);document.getElementById('log').innerHTML=events.slice(0,25).map(x=>'<p>'+safe(x)+'</p>').join('')}
+function moveToRoom(n){if(net?.phase==='play'){closeGameModal();socket.emit('move',n)}}
+function requestMeeting(){socket.emit('meeting',false)}function report(){socket.emit('meeting',true)}function sabotage(){socket.emit('distraction')}function placeToken(){socket.emit('challenge')}
+function teacher(){modal('Participantes',net.people.map(p=>'<p>'+safe(p.name)+(p.alive?'':' · observador')+'</p>').join(''))}
+function evidence(){modal('Evidências',net.witnesses.map(w=>'<p>'+Math.floor(w.time/60)+':'+String(w.time%60).padStart(2,'0')+' · '+safe(w.name)+' preparando um desafio em '+names[w.room]+'</p>').join('')||'Nenhuma observação.')}
+function startOnline(){started=true;document.getElementById('setup').style.display='none';document.getElementById('app').style.display='block';canvas=document.getElementById('map');ctx=canvas.getContext('2d');canvas.addEventListener('click',e=>{let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*1000/r.width,y=(e.clientY-r.top)*660/r.height;if(y<600)moveToRoom(Math.floor(y/150)*8+Math.floor(x/125))});tasks=taskNames.map((name,i)=>({name,room:[20,9,28,5,1,21,8,30,26,6,10,4,0,2,3,7,11,12,13,14,15,16,17,18,19,22,23,24,25,27,29,31][i],done:false}));requestAnimationFrame(function paint(){if(players.length){players.forEach(p=>p.step+=.15);draw()}requestAnimationFrame(paint)})}
+socket.on('notice',msg=>{if(started)log(msg);else document.getElementById('lobby').textContent=msg});socket.on('hit',showHitNotice);socket.on('disconnect',()=>{if(started)modal('Conexão perdida','Recarregue a página. A reconexão à partida ainda não é suportada.')});
+socket.on('state',n=>{let previous=net;net=n;if(n.phase==='lobby'){document.getElementById('lobby').innerHTML='<h2>Sala '+safe(n.code)+'</h2><p>'+n.people.length+'/15 participantes</p>'+n.people.map(p=>'<p>'+safe(p.name)+'</p>').join('')+(n.host===n.me?'<button onclick="socket.emit(\'start\')" '+(n.people.length<5?'disabled':'')+'>Iniciar partida</button>':'<p>Aguardando anfitrião</p>');return}if(!started)startOnline();role=n.role;let me=n.players.find(p=>p.id===n.me);players=[me,...n.players.filter(p=>p.id!==n.me)].map(p=>({...p,isYou:p.id===n.me,step:anim+=.1}));currentRoom=me.room;tokens=n.tokens;markers=n.markers;sec=Math.ceil(n.remaining);document.getElementById('time').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');document.getElementById('role').textContent=role;document.getElementById('count').textContent=n.people.length;document.getElementById('roomCode').textContent='Sala '+n.code;document.getElementById('roleInfo').textContent=(me.alive?'':'Modo observador · ')+names[me.room]+' · Reunião: '+Math.ceil(n.cooldown)+'s';document.getElementById('special').innerHTML='Energia: '+n.hp+'/2'+(role==='CULPADO'?'<p>Disponíveis: '+n.stock+'/15</p><button onclick="placeToken()">Desafio surpresa (3s)</button><button onclick="sabotage()">Distração</button>':'');tasks.forEach((t,i)=>t.done=n.done.includes(i));if(!previous||previous.phase==='lobby'||previous.done.length!==n.done.length||previous.players.find(p=>p.id===n.me)?.room!==me.room)renderTasks();let phase=n.phase==='meeting'?n.meeting.phase:n.phase;if(phase!==uiPhase){uiPhase=phase;closeGameModal();if(phase==='discussion'||phase==='vote'){document.getElementById('overlay').style.display='flex';document.getElementById('modal').innerHTML='<h2>'+phase.replace('discussion','Discussão').replace('vote','Votação')+' <span id="netClock"></span></h2><div id="netChat" style="height:150px;overflow:auto"></div><input id="netMessage" maxlength="180" placeholder="Mensagem"><button onclick="socket.emit(\'chat\',document.getElementById(\'netMessage\').value);document.getElementById(\'netMessage\').value=\'\'">Enviar</button><div id="netVotes"></div>'}else if(phase==='result'||phase==='end')modal('Resultado',safe(n.result))}if(n.meeting){document.getElementById('netClock').textContent=Math.ceil(n.meeting.left)+'s';let c=document.getElementById('netChat');let h=n.meeting.chat.map(x=>'<p>'+safe(x)+'</p>').join('');if(c.innerHTML!==h){c.innerHTML=h;c.scrollTop=c.scrollHeight}let v=document.getElementById('netVotes');if(phase==='vote'){let h=n.meeting.voted?'Voto registrado':!me.alive?'Modo observador':n.people.filter(p=>p.alive&&p.id!==n.me).map(p=>'<button onclick="socket.emit(\'vote\',\''+p.id+'\')">'+safe(p.name)+'</button>').join('')+'<button onclick="socket.emit(\'vote\',null)">Pular</button>';if(v.innerHTML!==h)v.innerHTML=h}}});
+</script>
+</body></html>
